@@ -82,6 +82,22 @@ public class CampaignServiceImpl implements CampaignService {
                                                 "CATEGORY_NEW")
                                         .contains(r.ruleCode()))))
             throw new CouponException(CouponErrorCode.INVALID);
+        // 보관 코드와 요청 코드의 충돌까지 막도록 캠페인 생성을 직렬화합니다.
+        campaigns.lockCode("coupon_campaign_create");
+        campaigns.lockByCode(r.code()).ifPresent(existing -> {
+            if (kind != CouponCampaign.Kind.TARGETED
+                    || existing.kind != CouponCampaign.Kind.TARGETED
+                    || existing.status != CouponCampaign.Status.PAUSED)
+                throw new CampaignException(CampaignErrorCode.CAMPAIGN_CODE_IN_USE);
+            String archivedCode;
+            do {
+                archivedCode = "OLD_" + UUID.randomUUID().toString().replace("-", "").toUpperCase();
+            } while (campaigns.findByCode(archivedCode).isPresent() || archivedCode.equals(r.code()));
+            existing.code = archivedCode;
+            existing.updatedAt = clock.instant();
+            // Hibernate의 INSERT 우선 실행 전에 원래 코드를 반드시 비웁니다.
+            campaigns.flush();
+        });
         var n = clock.instant();
         return CampaignResponse.from(
                 campaigns.save(
@@ -107,6 +123,15 @@ public class CampaignServiceImpl implements CampaignService {
         var c = get(id);
         if (status != CouponCampaign.Status.ACTIVE && status != CouponCampaign.Status.PAUSED)
             throw new CouponException(CouponErrorCode.INVALID);
+        if (status == CouponCampaign.Status.ACTIVE) {
+            if (c.kind == CouponCampaign.Kind.TARGETED
+                    && !(c.ruleCode + (c.demo ? "_DEMO" : "_NORMAL")).equals(c.code))
+                throw new CampaignException(CampaignErrorCode.CAMPAIGN_ARCHIVED);
+            var definition = definitions.findById(c.definitionId)
+                    .orElseThrow(() -> new CouponException(CouponErrorCode.COUPON_NOT_FOUND));
+            if (definition.status == CouponDefinition.Status.RETIRED)
+                throw new CampaignException(CampaignErrorCode.CAMPAIGN_DEFINITION_RETIRED);
+        }
         c.status = status;
         c.updatedAt = clock.instant();
         return CampaignResponse.from(c);

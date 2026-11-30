@@ -836,6 +836,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "definitionId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "productId": {
             "type": "string",
             "format": "uuid"
