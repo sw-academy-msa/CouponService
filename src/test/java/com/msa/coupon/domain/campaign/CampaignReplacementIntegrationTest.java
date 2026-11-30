@@ -157,10 +157,15 @@ class CampaignReplacementIntegrationTest extends CouponDatabaseTestSupport {
                 };
                 var a = pool.submit(call);
                 var b = pool.submit(call);
-                assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
-                go.countDown();
-                assertThat(List.of(a.get(10, TimeUnit.SECONDS), b.get(10, TimeUnit.SECONDS)))
-                        .containsExactlyInAnyOrder("created", "CAMPAIGN_CODE_IN_USE");
+                try {
+                    assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+                    go.countDown();
+                    assertThat(List.of(a.get(10, TimeUnit.SECONDS), b.get(10, TimeUnit.SECONDS)))
+                            .containsExactlyInAnyOrder("created", "CAMPAIGN_CODE_IN_USE");
+                } finally {
+                    go.countDown();
+                    pool.shutdownNow();
+                }
             }
         }
     }
