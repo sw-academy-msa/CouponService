@@ -230,7 +230,7 @@ class CouponConcurrencyIntegrationTest extends CouponDatabaseTestSupport {
         var campaign =
                 campaigns.create(
                         new CampaignRequest(
-                                "T" + UUID.randomUUID().toString().replace("-", "").toUpperCase(),
+                                "SALE_OPEN_NORMAL",
                                 definition.id(),
                                 "TARGETED",
                                 "SALE_OPEN",

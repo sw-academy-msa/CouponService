@@ -29,6 +29,13 @@ public interface CouponCampaignRepository extends JpaRepository<CouponCampaign, 
 
     Optional<CouponCampaign> findByCode(String code);
 
+    @Query(value = "select cast(pg_advisory_xact_lock(hashtextextended(:code, 0)) as text)", nativeQuery = true)
+    String lockCode(@Param("code") String code);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from CouponCampaign c where c.code=:code")
+    Optional<CouponCampaign> lockByCode(@Param("code") String code);
+
     List<CouponCampaign> findByKindAndStatusOrderByCreatedAtAsc(
             CouponCampaign.Kind kind, CouponCampaign.Status status);
 

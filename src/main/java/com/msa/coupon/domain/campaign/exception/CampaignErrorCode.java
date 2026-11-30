@@ -6,6 +6,9 @@ import org.springframework.http.HttpStatus;
 
 /** 캠페인 업무 오류입니다. 사용자에게 보여도 되는 고정 문장만 담고 입력값은 넣지 않습니다. */
 public enum CampaignErrorCode implements ErrorCode {
+    CAMPAIGN_CODE_IN_USE(HttpStatus.CONFLICT, "CAMPAIGN_CODE_IN_USE", "같은 코드의 캠페인이 있습니다."),
+    CAMPAIGN_ARCHIVED(HttpStatus.CONFLICT, "CAMPAIGN_ARCHIVED", "보관된 캠페인은 활성화할 수 없습니다."),
+    CAMPAIGN_DEFINITION_RETIRED(HttpStatus.CONFLICT, "CAMPAIGN_DEFINITION_RETIRED", "종료된 쿠폰 정의의 캠페인은 활성화할 수 없습니다."),
     CAMPAIGN_NOT_FOUND(HttpStatus.NOT_FOUND, "CAMPAIGN_NOT_FOUND", "캠페인을 찾을 수 없습니다."),
     CAMPAIGN_NOT_ACTIVE(HttpStatus.CONFLICT, "CAMPAIGN_NOT_ACTIVE", "진행 중인 캠페인이 아닙니다."),
     CAMPAIGN_SOLD_OUT(HttpStatus.CONFLICT, "CAMPAIGN_SOLD_OUT", "쿠폰이 모두 소진되었습니다."),
