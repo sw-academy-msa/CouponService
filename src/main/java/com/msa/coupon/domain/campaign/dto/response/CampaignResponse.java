@@ -20,7 +20,8 @@ public record CampaignResponse(
         Instant endsAt,
         boolean demo,
         Instant notificationSentAt,
-        UUID productId) {
+        UUID productId,
+        UUID definitionId) {
     @Override
     public String toString() {
         return "CampaignResponse[REDACTED]";
@@ -38,7 +39,8 @@ public record CampaignResponse(
                 e.endsAt,
                 e.demo,
                 e.notificationSentAt,
-                e.productId);
+                e.productId,
+                e.definitionId);
     }
 
     /** 빌더 문자열에 담긴 값을 로그에 노출하지 않습니다. */
